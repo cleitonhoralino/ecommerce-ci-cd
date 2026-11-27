@@ -1,13 +1,12 @@
-
-# E-commerce | Projeto de CI/CD
-
-Projeto de uma aplicação de comércio eletrônico desenvolvido como atividade acadêmica, com foco na implementação de testes automatizados e integração contínua utilizando GitHub Actions.
+# E-commerce — Testes Automatizados e CI/CD
 
 ## Sobre o projeto
 
-O sistema de e-commerce permite a visualização e pesquisa de produtos, aplicação de filtros, ordenação e interação com funcionalidades de compra.
+Este projeto consiste em uma aplicação de e-commerce desenvolvida anteriormente em outra oportunidade acadêmica e utilizada como base para a realização desta atividade.
 
-Além do desenvolvimento da aplicação, o projeto contempla práticas de qualidade de software e automação do processo de validação do código.
+A partir da aplicação existente, foram realizadas adaptações e novas implementações para atender aos requisitos propostos, com foco em testes automatizados e integração contínua (CI).
+
+O objetivo foi aplicar na prática conceitos de qualidade de software, automação de testes e integração contínua, utilizando ferramentas que permitem verificar automaticamente as alterações realizadas no código.
 
 ## Tecnologias utilizadas
 
@@ -20,108 +19,81 @@ Além do desenvolvimento da aplicação, o projeto contempla práticas de qualid
 - Git e GitHub
 - GitHub Actions
 
-## Funcionalidades
+## Implementações realizadas nesta atividade
 
-- Listagem e visualização de produtos.
-- Pesquisa de produtos.
-- Filtros por categoria.
-- Ordenação de produtos por preço.
-- Funcionalidades de carrinho de compras.
-- Interface responsiva.
+- Configuração do ambiente de testes automatizados utilizando Vitest.
+- Desenvolvimento de testes unitários para as funcionalidades de filtros de produtos.
+- Validação da pesquisa de produtos, incluindo buscas sem acentuação.
+- Testes de filtragem por categoria.
+- Testes de combinação entre pesquisa textual e categoria.
+- Testes de ordenação crescente e decrescente.
+- Validação do retorno de listas vazias quando nenhum produto é encontrado.
+- Configuração de um pipeline de integração contínua utilizando GitHub Actions.
+- Automatização da instalação de dependências, execução dos testes e geração do build.
 
 ## Testes automatizados
 
-Os testes foram desenvolvidos utilizando Vitest, contemplando os seguintes cenários:
+Foram implementados 6 testes automatizados para validar as funcionalidades de filtragem e ordenação de produtos.
 
-| Cenário | Resultado |
-|---|---|
-| Pesquisa ignorando acentos | Aprovado |
-| Filtro por categoria | Aprovado |
-| Combinação de pesquisa e categoria | Aprovado |
-| Ordenação crescente | Aprovado |
-| Ordenação decrescente | Aprovado |
-| Retorno de lista vazia | Aprovado |
+Os testes verificam:
 
-**Resultado: 6 testes aprovados.**
+1. Pesquisa ignorando acentos.
+2. Filtragem por categoria.
+3. Combinação de pesquisa textual e categoria.
+4. Ordenação crescente.
+5. Ordenação decrescente.
+6. Retorno de lista vazia quando não há resultados.
 
-Para executar os testes:
+Todos os 6 testes foram executados com sucesso no ambiente local.
 
-```bash
-npm test
-```
+## Pipeline CI/CD
 
-## Integração contínua (CI)
+Foi criado um workflow utilizando GitHub Actions, localizado em:
 
-O projeto utiliza GitHub Actions para automatizar a validação da aplicação.
+`.github/workflows/ci.yml`
 
-O pipeline é executado automaticamente quando ocorre:
+O pipeline é executado automaticamente quando ocorre um `push` ou `pull request` nas branches `main` e `master`.
 
-- Envio de código (push) para as branches `main` ou `master`.
-- Criação ou atualização de Pull Requests direcionados a essas branches.
+As etapas automatizadas são:
 
-### Etapas do pipeline
+1. Download do código-fonte.
+2. Configuração do Node.js.
+3. Instalação das dependências.
+4. Execução dos testes automatizados.
+5. Geração do build da aplicação.
 
-1. Checkout do código.
-2. Configuração do Node.js 20.
-3. Instalação das dependências com `npm ci`.
-4. Execução dos testes automatizados com `npm test`.
-5. Geração do build de produção com `npm run build`.
+A execução do pipeline no GitHub Actions foi concluída com sucesso.
 
 ## Como executar o projeto
-
-### Pré-requisitos
-
-- Node.js 20 ou superior.
-- npm.
-
-### Instalação
-
-Clone o repositório:
-
-```bash
-git clone https://github.com/cleitonhoralino/ecommerce-ci-cd.git
-```
-
-Acesse a pasta do projeto:
-
-```bash
-cd ecommerce-ci-cd
-```
 
 Instale as dependências:
 
 ```bash
-npm ci
+npm install
 ```
 
-Inicie o ambiente de desenvolvimento:
+Execute a aplicação em ambiente de desenvolvimento:
 
 ```bash
 npm run dev
 ```
 
-### Executar os testes
+Execute os testes automatizados:
 
 ```bash
 npm test
 ```
 
-### Gerar build de produção
+Gere o build da aplicação:
 
 ```bash
 npm run build
 ```
 
-## Estrutura do CI/CD
+## Repositório
 
-```text
-.github/
-└── workflows/
-    └── ci.yml
-```
+https://github.com/cleitonhoralino/ecommerce-ci-cd
 
 ## Autor
 
-**Cleiton Horalino**
-
-Projeto acadêmico - Engenharia de Software.
+Cleiton Horalino
