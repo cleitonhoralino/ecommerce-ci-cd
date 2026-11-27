@@ -1,18 +1,14 @@
+
 import { useState, useEffect } from 'react';
+import {
+  filterProducts,
+  type Product,
+  type SortOrder,
+} from '@/lib/productFilters';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart, Heart, Star } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
-
-interface Product {
-  _id: string;
-  name: string;
-  description: string;
-  price: number;
-  image_url: string;
-  category: string;
-  stock: number;
-}
 
 interface Category {
   id: number;
@@ -25,70 +21,57 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
 
   const { addItem } = useCart();
 
   useEffect(() => {
-
     const fetchProducts = async () => {
-
       try {
+        const response = await fetch('http://localhost:5000/api/products');
 
-        const response = await fetch(
-          'http://localhost:5000/api/products'
-        );
+        if (!response.ok) {
+          throw new Error('Falha ao buscar produtos');
+        }
 
-        const data = await response.json();
+        const data: Product[] = await response.json();
 
         setProducts(data);
 
         // Categorias automáticas
-        const uniqueCategories = [
-          ...new Set(data.map((p: Product) => p.category))
-        ];
+        const uniqueCategories: string[] = Array.from(
+          new Set(data.map((product) => product.category)),
+        );
 
-        const formattedCategories = uniqueCategories.map(
-          (cat, index) => ({
+        const formattedCategories: Category[] = uniqueCategories.map(
+          (category, index) => ({
             id: index + 1,
-            name: cat
-          })
+            name: category,
+          }),
         );
 
         setCategories(formattedCategories);
-
       } catch (error) {
-
-        console.error(
-          'Erro ao buscar produtos:',
-          error
-        );
-
+        console.error('Erro ao buscar produtos:', error);
+        toast.error('Não foi possível carregar os produtos.');
       } finally {
-
         setLoading(false);
-
       }
     };
 
     fetchProducts();
-
   }, []);
 
-  const filteredProducts = products.filter((p) => {
+  // Pesquisa, filtro por categoria e ordenação
+  const filteredProducts = filterProducts(
+    products,
+    search,
+    selectedCategory ?? '',
+    sortOrder,
+  );
 
-    const matchesCategory = selectedCategory
-      ? p.category === selectedCategory
-      : true;
-
-    const matchesSearch =
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.description.toLowerCase().includes(search.toLowerCase());
-
-    return matchesCategory && matchesSearch;
-  });
-
+  // Adicionar produto ao carrinho
   const handleAddToCart = (product: Product) => {
-
     addItem({
       id: product._id,
       name: product.name,
@@ -97,14 +80,11 @@ export default function Home() {
       image_url: product.image_url,
     });
 
-    toast.success(
-      `${product.name} adicionado ao carrinho!`
-    );
+    toast.success(`${product.name} adicionado ao carrinho!`);
   };
 
   return (
     <div className="min-h-screen bg-background">
-
       {/* Hero Section */}
       <section className="relative w-full h-96 md:h-[500px] overflow-hidden">
         <img
@@ -129,17 +109,14 @@ export default function Home() {
       {/* Main Content */}
       <div className="container py-12">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-
           {/* Sidebar */}
           <aside className="lg:col-span-1">
             <div className="bg-card rounded-lg shadow-lg p-6">
-
               <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Categorias
               </h2>
 
               <div className="space-y-3">
-
                 <button
                   onClick={() => setSelectedCategory(null)}
                   className={`w-full text-left px-4 py-2 rounded-lg transition-all ${
@@ -151,17 +128,17 @@ export default function Home() {
                   Todos os Produtos
                 </button>
 
-                {categories.map((cat) => (
+                {categories.map((category) => (
                   <button
-                    key={cat.id}
-                    onClick={() => setSelectedCategory(cat.name)}
+                    key={category.id}
+                    onClick={() => setSelectedCategory(category.name)}
                     className={`w-full text-left px-4 py-2 rounded-lg transition-all ${
-                      selectedCategory === cat.name
+                      selectedCategory === category.name
                         ? 'bg-primary text-primary-foreground'
                         : 'hover:bg-secondary/20 text-foreground'
                     }`}
                   >
-                    {cat.name}
+                    {category.name}
                   </button>
                 ))}
               </div>
@@ -170,17 +147,37 @@ export default function Home() {
 
           {/* Produtos */}
           <main className="lg:col-span-3">
-
             <div className="mb-8">
-
               {/* Busca */}
               <input
                 type="text"
                 placeholder="Buscar produtos..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(event) => setSearch(event.target.value)}
                 className="w-full md:w-96 px-4 py-2 border border-border rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-primary"
               />
+
+              {/* Ordenação */}
+              <div className="mb-4">
+                <label
+                  htmlFor="sortOrder"
+                  className="block text-sm font-medium text-foreground mb-2"
+                >
+                  Ordenar produtos
+                </label>
+
+                <select
+                  id="sortOrder"
+                  value={sortOrder}
+                  onChange={(event) =>
+                    setSortOrder(event.target.value as SortOrder)
+                  }
+                  className="w-full md:w-64 px-4 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="asc">Nome: A a Z</option>
+                  <option value="desc">Nome: Z a A</option>
+                </select>
+              </div>
 
               <h2 className="text-3xl font-bold mb-2 text-foreground">
                 {selectedCategory
@@ -189,53 +186,52 @@ export default function Home() {
               </h2>
 
               <p className="text-muted-foreground">
-                {filteredProducts.length} produtos disponíveis
+                {loading
+                  ? 'Carregando produtos...'
+                  : `${filteredProducts.length} ${
+                      filteredProducts.length === 1
+                        ? 'produto encontrado'
+                        : 'produtos encontrados'
+                    }`}
               </p>
             </div>
 
             {loading ? (
-
               <div className="flex items-center justify-center h-64">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
               </div>
-
             ) : filteredProducts.length === 0 ? (
-
               <div className="text-center py-12">
                 <p className="text-lg text-muted-foreground">
                   Nenhum produto encontrado
                 </p>
               </div>
-
             ) : (
-
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
                 {filteredProducts.map((product) => (
-
                   <div
                     key={product._id}
                     className="bg-card rounded-lg overflow-hidden shadow-lg transition-all duration-300 hover:shadow-2xl hover:scale-105"
                   >
-
                     {/* Imagem */}
                     <div className="relative h-64 overflow-hidden bg-secondary/10">
-
                       <img
                         src={product.image_url}
                         alt={product.name}
                         className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
                       />
 
-                      <button className="absolute top-4 right-4 bg-white/90 hover:bg-white p-2 rounded-full shadow-md transition-all">
+                      <button
+                        type="button"
+                        aria-label={`Favoritar ${product.name}`}
+                        className="absolute top-4 right-4 bg-white/90 hover:bg-white p-2 rounded-full shadow-md transition-all"
+                      >
                         <Heart className="w-5 h-5 text-primary" />
                       </button>
-
                     </div>
 
-                    {/* Infos */}
+                    {/* Informações */}
                     <div className="p-4">
-
                       <div className="mb-2">
                         <span className="text-xs font-semibold text-accent uppercase">
                           {product.category}
@@ -250,12 +246,11 @@ export default function Home() {
                         {product.description}
                       </p>
 
-                      {/* Rating */}
+                      {/* Avaliação */}
                       <div className="flex items-center gap-1 mb-4">
-
-                        {[...Array(5)].map((_, i) => (
+                        {[...Array(5)].map((_, index) => (
                           <Star
-                            key={i}
+                            key={index}
                             className="w-4 h-4 fill-yellow-400 text-yellow-400"
                           />
                         ))}
@@ -263,12 +258,10 @@ export default function Home() {
                         <span className="text-xs text-muted-foreground ml-2">
                           (12)
                         </span>
-
                       </div>
 
-                      {/* Preço */}
+                      {/* Preço e carrinho */}
                       <div className="flex items-center justify-between">
-
                         <span className="text-2xl font-bold text-primary">
                           R$ {product.price.toFixed(2)}
                         </span>
@@ -281,7 +274,6 @@ export default function Home() {
                         >
                           <ShoppingCart className="w-4 h-4" />
                         </Button>
-
                       </div>
 
                       {product.stock === 0 && (
@@ -289,7 +281,6 @@ export default function Home() {
                           Fora de estoque
                         </p>
                       )}
-
                     </div>
                   </div>
                 ))}
